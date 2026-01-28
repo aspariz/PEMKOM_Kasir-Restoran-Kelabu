@@ -384,13 +384,12 @@ public class dashboard extends javax.swing.JFrame {
 
     private void btn_transksiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_transksiActionPerformed
         // TODO add your handling code here:
+        // 1. Membuat instance (objek) baru dari halaman masakan
         masakan tran = new masakan();
-        tran.setVisible(true);
-        this.setVisible(true);
-        
-        masakan tran2 = new masakan();
-        tran2.setVisible(true);
-        this.setVisible(true);
+        // 2. Menampilkan halaman masakan
+        tran.setVisible(true);        
+        // 3. Menyembunyikan halaman dashboard saat ini agar tidak menumpuk
+        this.setVisible(false);
     }//GEN-LAST:event_btn_transksiActionPerformed
 
     /**

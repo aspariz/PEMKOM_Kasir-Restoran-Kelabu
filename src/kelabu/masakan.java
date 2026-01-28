@@ -4,14 +4,27 @@
  */
 package kelabu;
 
-import javax.swing.table.DefaultTableModel;
+import java.awt.HeadlessException;
+import java.io.File;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashMap;
 import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.view.JasperViewer;
+
+import net.sf.jasperreports.engine.JasperCompileManager;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.design.JasperDesign;
+import net.sf.jasperreports.engine.xml.JRXmlLoader;
+
 
 /**
  *
@@ -58,7 +71,7 @@ public class masakan extends javax.swing.JFrame {
         }
     }
     
-    public void refreshTable(){
+    public final void refreshTable(){
         model = new DefaultTableModel();
         model.addColumn("Id transaksi");
         model.addColumn("nama_pelanggan");
@@ -94,7 +107,7 @@ public class masakan extends javax.swing.JFrame {
         txt_total_bayar.setText("");
         
     }
-    public void refreshcombo(){
+    public final void refreshcombo(){
         try {
             this.stat = k.getCon().prepareStatement("select * from masakan "
                     + "where status='Tersedia'");
@@ -412,6 +425,51 @@ public class masakan extends javax.swing.JFrame {
 
     private void btn_laporanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_laporanActionPerformed
         // TODO add your handling code here:
+//        try {
+//                File namafile = new File("src/repot/laporan_transaksi.jasper");
+//                    JasperPrint jp = JasperFillManager.fillReport(namafile.getPath(), null, k.getCon());
+//        } catch (JRException e) {
+//            JOptionPane.showMessageDialog(null, e.getMessage());
+//            String jasperPrint = null;
+//            try {
+//                JasperViewer.viewReport(jasperPrint,false);
+//            } catch (JRException ex) {
+//                System.getLogger(masakan.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+//            }
+//        }
+
+           try {
+        // 1. Ganti target file ke .jrxml (file mentah)
+        String reportPath = "src/repot/laporan_transaksi.jrxml"; 
+        File file = new File(reportPath);
+        
+        // Cek apakah file ada
+        if (!file.exists()) {
+            JOptionPane.showMessageDialog(this, "File .jrxml tidak ditemukan di: " + file.getAbsolutePath());
+            return;
+        }
+
+        // 2. Load desain laporan
+        JasperDesign jd = JRXmlLoader.load(file);
+        
+        // 3. Compile laporan saat aplikasi berjalan (ini solusi error versi beda)
+        JasperReport jr = JasperCompileManager.compileReport(jd);
+        
+        // 4. Siapkan Parameter (kosong jika tidak pakai)
+        HashMap<String, Object> parameters = new HashMap<>();
+        
+        // 5. Isi laporan dengan data dari database
+        JasperPrint print = JasperFillManager.fillReport(jr, parameters, k.getCon());
+        
+        // 6. Tampilkan laporan
+        JasperViewer.viewReport(print, false);
+        
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+        e.printStackTrace(); // Cek output window untuk error detail
+    }
+        
+        
     }//GEN-LAST:event_btn_laporanActionPerformed
 
     private void btn_logoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_logoutActionPerformed
@@ -483,7 +541,7 @@ public class masakan extends javax.swing.JFrame {
             this.stat.setInt(1, tran.id_transaksi);
             this.stat.executeUpdate();
             refreshTable();
-        } catch (Exception e) {
+        } catch (NumberFormatException | SQLException e) {
             JOptionPane.showMessageDialog(null, e.getMessage());
         }
     }//GEN-LAST:event_btn_dell_tranActionPerformed
